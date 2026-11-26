@@ -1,6 +1,6 @@
 # OpenReply on Railway
 
-OpenReply turns an explicit Instagram comment keyword into a private reply through Meta's official API. This repository packages upstream commit [`c78b2d2`](https://github.com/diwenne/openreply/commit/c78b2d2f68c9764ef7a7dde51dfa5bfa99304a09) as a Railway-ready image and five-service template.
+OpenReply turns an explicit Instagram comment keyword into a private reply through Meta's official API. This repository packages upstream commit [`1eb827b`](https://github.com/diwenne/openreply/commit/1eb827b43aaeeb7dd29498a09d54960bcde55200) as a Railway-ready image and five-service template.
 
 Upstream: [diwenne/openreply](https://github.com/diwenne/openreply), MIT licensed.
 
@@ -24,7 +24,7 @@ Have these values ready:
 
 1. A Resend API key and a verified sender such as `OpenReply <login@example.com>`.
 2. A Meta Business app with the Instagram messaging use case.
-3. The Instagram product app ID and secret, plus the Facebook app secret.
+3. The Facebook app secret, plus either the Instagram product app ID and secret (Instagram Login) or a Unified login configuration ID and the Meta app ID (`META_LOGIN_CONFIG_ID`, `META_APP_ID`). Meta apps created from October 2026 only offer Unified login.
 4. An Instagram Business or Creator account.
 
 The code deploy takes about 5 minutes. Meta setup can take an afternoon the first time.
@@ -84,4 +84,4 @@ The image is pinned to an exact upstream commit. To upgrade, change `OPENREPLY_C
 
 `test/contract.sh` verifies that the Dockerfile pins upstream source, the boot script applies Prisma migrations, the web role binds IPv6, the worker role exists, and the image builds.
 
-Image: `ghcr.io/hmseeb/openreply-railway:1.1.0`
+Image: `ghcr.io/hmseeb/openreply-railway:1.2.0`

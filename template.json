@@ -4,10 +4,11 @@
   "description": "Instagram comment-to-DM automation with Postgres, Redis, and a worker",
   "upstream": {
     "repo": "https://github.com/diwenne/openreply",
-    "commit": "c78b2d2f68c9764ef7a7dde51dfa5bfa99304a09",
-    "version": "0.1.0 at c78b2d2",
+    "commit": "1eb827b43aaeeb7dd29498a09d54960bcde55200",
+    "version": "0.1.0 at 1eb827b",
     "licence": "MIT",
-    "$note": "Upstream has no release or tag. The exact main-branch commit is pinned so every deploy receives the same source."
+    "$note": "Upstream has no release or tag. The exact main-branch commit is pinned so every deploy receives the same source.",
+    "$note_bump": "1.2.0 (2026-11-26): 18 commits past c78b2d2. One additive migration (MetaLogin enum, InstagramAccount.metaLogin default INSTAGRAM) applied by boot.sh. New optional Unified login variables META_LOGIN_CONFIG_ID and META_APP_ID, read only by web. Meta apps created from October 2026 only offer Unified login, so the Instagram app ID and secret became optional prompts."
   },
   "policy": {
     "verdict": "REVIEW approved with mitigation",
@@ -15,7 +16,7 @@
     "$note": "OpenReply uses Meta's official API, deduplicates by comment, and enforces Meta's 750 private replies per hour cap. The template cannot technically disable Match any word, so the listing and deployer guide state this operating rule."
   },
   "image": {
-    "ref": "ghcr.io/hmseeb/openreply-railway:1.1.0",
+    "ref": "ghcr.io/hmseeb/openreply-railway:1.2.0",
     "source": "https://github.com/hmseeb/openreply-railway",
     "$note": "Upstream publishes no application image. This multi-role image builds pinned source with Node 22. The boot script applies Prisma migrations with bounded retries, then starts either the IPv6-bound web process or the long-running worker."
   },
@@ -62,7 +63,7 @@
     },
     {
       "name": "web",
-      "image": "ghcr.io/hmseeb/openreply-railway:1.1.0",
+      "image": "ghcr.io/hmseeb/openreply-railway:1.2.0",
       "startCommand": "/usr/local/bin/boot.sh web",
       "port": 3000,
       "publicDomain": true,
@@ -81,16 +82,19 @@
         "RESEND_API_KEY": "<required prompt>",
         "EMAIL_FROM": "<required prompt>",
         "META_GRAPH_API_VERSION": "v25.0",
-        "INSTAGRAM_APP_ID": "<required prompt>",
-        "INSTAGRAM_APP_SECRET": "<required prompt>",
+        "INSTAGRAM_APP_ID": "<optional prompt, Instagram Login only>",
+        "INSTAGRAM_APP_SECRET": "<optional prompt, Instagram Login only>",
         "FACEBOOK_APP_SECRET": "<required prompt>",
+        "META_LOGIN_CONFIG_ID": "optional, empty. Unified login configuration ID",
+        "META_APP_ID": "optional, empty. Meta app ID from App settings, Basic",
         "WEBHOOK_VERIFY_TOKEN": "${{secret(32)}}",
         "ALLOWED_EMAILS": "optional, empty"
-      }
+      },
+      "$note_login": "Upstream lib/env.ts requires INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET only when META_LOGIN_CONFIG_ID is empty, and META_APP_ID plus FACEBOOK_APP_SECRET when it is set. Only web reads META_APP_ID and META_LOGIN_CONFIG_ID (OAuth start and callback), so the worker does not reference them."
     },
     {
       "name": "worker",
-      "image": "ghcr.io/hmseeb/openreply-railway:1.1.0",
+      "image": "ghcr.io/hmseeb/openreply-railway:1.2.0",
       "startCommand": "/usr/local/bin/boot.sh worker",
       "publicDomain": false,
       "restartPolicy": "ON_FAILURE",
@@ -113,7 +117,7 @@
     },
     {
       "name": "cron",
-      "image": "ghcr.io/hmseeb/openreply-railway:1.1.0",
+      "image": "ghcr.io/hmseeb/openreply-railway:1.2.0",
       "startCommand": "sh /app/scripts/cron.sh",
       "publicDomain": false,
       "restartPolicy": "ALWAYS",

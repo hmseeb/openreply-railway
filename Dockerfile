@@ -1,6 +1,6 @@
 FROM node:22-bookworm-slim AS build
 
-ARG OPENREPLY_COMMIT=c78b2d2f68c9764ef7a7dde51dfa5bfa99304a09
+ARG OPENREPLY_COMMIT=1eb827b43aaeeb7dd29498a09d54960bcde55200
 LABEL org.opencontainers.image.source="https://github.com/hmseeb/openreply-railway"
 LABEL org.opencontainers.image.revision="${OPENREPLY_COMMIT}"
 

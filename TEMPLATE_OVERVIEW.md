@@ -26,9 +26,9 @@ OpenReply sends messages to third parties, so use it only for explicit opt-in ca
 
 ### Deployment Dependencies
 
-- Source: [diwenne/openreply](https://github.com/diwenne/openreply), MIT licensed, pinned to commit `c78b2d2f68c9764ef7a7dde51dfa5bfa99304a09`.
-- Image: [hmseeb/openreply-railway](https://github.com/hmseeb/openreply-railway), tag `1.1.0`.
-- [Meta app setup guide](https://github.com/diwenne/openreply/blob/c78b2d2f68c9764ef7a7dde51dfa5bfa99304a09/docs/setup.md)
+- Source: [diwenne/openreply](https://github.com/diwenne/openreply), MIT licensed, pinned to commit `1eb827b43aaeeb7dd29498a09d54960bcde55200`.
+- Image: [hmseeb/openreply-railway](https://github.com/hmseeb/openreply-railway), tag `1.2.0`.
+- [Meta app setup guide](https://github.com/diwenne/openreply/blob/1eb827b43aaeeb7dd29498a09d54960bcde55200/docs/setup.md)
 - [Resend](https://resend.com)
 
 ### Implementation Details
@@ -39,13 +39,15 @@ OpenReply sends messages to third parties, so use it only for explicit opt-in ca
 | --- | --- |
 | `RESEND_API_KEY` | Resend API keys |
 | `EMAIL_FROM` | A sender on a domain verified in Resend, such as `login@example.com`, optionally with a display name before it in angle brackets |
-| `INSTAGRAM_APP_ID` | Meta, Instagram product, API setup with Instagram login |
-| `INSTAGRAM_APP_SECRET` | The same Instagram product page |
 | `FACEBOOK_APP_SECRET` | Meta App Settings, Basic |
+| `INSTAGRAM_APP_ID` | Instagram Login only. Meta, Instagram product, API setup with Instagram login |
+| `INSTAGRAM_APP_SECRET` | Instagram Login only. The same Instagram product page |
+| `META_LOGIN_CONFIG_ID` | Unified login only. The login configuration ID |
+| `META_APP_ID` | Unified login only. Meta App Settings, Basic, App ID |
+
+Meta apps created from October 2026 only offer API setup with Unified login. For those, fill `META_LOGIN_CONFIG_ID` and `META_APP_ID` and leave the two Instagram fields empty. Older apps that offer API setup with Instagram login fill the two Instagram fields instead. The Facebook app ID is not the Instagram product app ID. The [upstream setup guide](https://github.com/diwenne/openreply/blob/1eb827b43aaeeb7dd29498a09d54960bcde55200/docs/setup.md#apps-that-only-offer-unified-login) covers the Unified login configuration, including the `business_management` permission it needs.
 
 Optional: set `ALLOWED_EMAILS` to a comma-separated list to restrict who can sign in. Without it, anyone who reaches the URL can create a workspace.
-
-The Facebook app ID is not the Instagram product app ID. OpenReply needs the Instagram product ID plus both secrets.
 
 **Expected first boot**
 
