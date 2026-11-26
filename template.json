@@ -137,7 +137,13 @@
     "auth": "Request a magic link, open it, and confirm a user and workspace are created",
     "writeRead": "Create and read workspace data through the authenticated dashboard",
     "meta": "Connect a tester Instagram account, create keyword TEST, comment from another account, and confirm a SENT DM log",
-    "$note": "The Meta leg requires a real Meta app, Advanced Access or accepted tester roles, and two Instagram accounts. Report it as unproven unless those prerequisites are available."
+    "$note": "The Meta leg requires a real Meta app, Advanced Access or accepted tester roles, and two Instagram accounts. Report it as unproven unless those prerequisites are available.",
+    "lastRun": {
+      "date": "2026-11-26",
+      "image": "ghcr.io/hmseeb/openreply-railway:1.2.0",
+      "upstream": "1eb827b",
+      "$note": "Stranger templateDeployV2 into My Projects with dummy Meta and Resend answers. All five services SUCCESS, /api/health ok with worker heartbeat, migration 20261114120000_meta_unified_login applied and InstagramAccount.metaLogin defaulted to INSTAGRAM. Magic-link callback signed in a new user and created its workspace (token row inserted directly because the Resend key was a dummy). Campaign created and read back through /api/automations on a seeded account. /api/instagram/connect redirected to Instagram OAuth with the deploy's client_id. Webhook verify answered the challenge and rejected a wrong token. A signed comments webhook matched keyword TEST, the worker called graph.instagram.com v25.0 and logged FAILED code 190 for the dummy token. Cron ran attach-next-reel every 5 minutes, and refresh-tokens plus snapshot-followers answered success over the private URL. Real Meta delivery remains unproven."
+    }
   },
   "railway": {
     "workspace": "Auromations",
