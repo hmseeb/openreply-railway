@@ -1,0 +1,116 @@
+diff --git a/lib/instagram/send-messages.ts b/lib/instagram/send-messages.ts
+index d5d8b41..928af75 100644
+--- a/lib/instagram/send-messages.ts
++++ b/lib/instagram/send-messages.ts
+@@ -138,6 +138,7 @@ export async function sendDirectMessageWithButton({
+   text,
+   buttonTitle,
+   payload,
++  linkButton,
+ }: {
+   context: InstagramContext;
+   instagramAccountId: string;
+@@ -145,21 +146,37 @@ export async function sendDirectMessageWithButton({
+   text: string;
+   buttonTitle: string;
+   payload: string;
++  linkButton?: meta.LinkButton;
+ }) {
+   if (context.provider === "META")
+-    return meta.sendDirectMessageWithButton(
+-      context,
+-      instagramAccountId,
+-      userId,
+-      text,
+-      buttonTitle,
+-      payload
+-    );
++    return linkButton
++      ? meta.sendDirectMessageWithButton(
++          context,
++          instagramAccountId,
++          userId,
++          text,
++          buttonTitle,
++          payload,
++          linkButton
++        )
++      : meta.sendDirectMessageWithButton(
++          context,
++          instagramAccountId,
++          userId,
++          text,
++          buttonTitle,
++          payload
++        );
+   return sendZernioMessage({
+     context,
+     recipientId: userId,
+     text: text,
+-    buttons: [{ type: "postback", title: buttonTitle.slice(0, 20), payload }],
++    buttons: [
++      ...(linkButton
++        ? [{ type: "url" as const, title: linkButton.title.slice(0, 20), url: linkButton.url }]
++        : []),
++      { type: "postback", title: buttonTitle.slice(0, 20), payload },
++    ],
+   });
+ }
+ 
+diff --git a/lib/meta/client.ts b/lib/meta/client.ts
+index 296325e..3d6fe39 100644
+--- a/lib/meta/client.ts
++++ b/lib/meta/client.ts
+@@ -270,7 +270,9 @@ export async function sendDirectMessageWithButton(
+   userId: string,
+   text: string,
+   buttonTitle: string,
+-  payload: string
++  payload: string,
++  // Optional web_url button shown before the postback, e.g. "Visit Profile".
++  linkButton?: LinkButton
+ ): Promise<{ recipient_id: string; message_id: string }> {
+   const accessToken = tokenOf(auth);
+   const response = await fetch(
+@@ -290,6 +292,7 @@ export async function sendDirectMessageWithButton(
+               template_type: "button",
+               text: text.slice(0, 640),
+               buttons: [
++                ...(linkButton ? toWebUrlButtons([linkButton]) : []),
+                 { type: "postback", title: buttonTitle.slice(0, 20), payload },
+               ],
+             },
+diff --git a/lib/queue/dm-worker.ts b/lib/queue/dm-worker.ts
+index dea031f..d07ae8b 100644
+--- a/lib/queue/dm-worker.ts
++++ b/lib/queue/dm-worker.ts
+@@ -65,6 +65,13 @@ import { hashRecipientId } from "@/lib/tracking/server";
+ 
+ import { ZernioApiError } from "@/lib/zernio/client";
+ 
++// The follow prompt asks a non-follower to follow: link straight to the profile.
++function profileButton(username?: string | null) {
++  return username
++    ? { title: "Visit Profile", url: `https://www.instagram.com/${username}/` }
++    : undefined;
++}
++
+ const BACKOFF_DELAYS = [5 * 60 * 1000, 15 * 60 * 1000, 45 * 60 * 1000];
+ 
+ // How long to wait before re-checking a follow that came back false: one
+@@ -1247,6 +1254,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
+               buttonTitle:
+                 automation.followPromptButtonLabel || "i'm following",
+               payload: `followcheck:${automation.id}`,
++              linkButton: profileButton(automation.instagramAccount.username),
+             }),
+         });
+       } catch (error) {
+@@ -1630,6 +1638,7 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
+           text: promptText,
+           buttonTitle: automation.followPromptButtonLabel || "I'm following ✅",
+           payload: `followcheck:${automation.id}`,
++          linkButton: profileButton(automation.instagramAccount.username),
+         });
+       } else {
+         await sendRevealDirectMessage({
